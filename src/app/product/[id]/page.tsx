@@ -56,8 +56,23 @@ export default function ProductDetailPage() {
             const { data, error } = await supabase
                 .from('products')
                 .select(`
-                    *,
-                    product_images(image_url)
+                    id,
+                    name,
+                    description,
+                    metal_type,
+                    purity,
+                    weight,
+                    making_charge_type,
+                    making_charge_value,
+                    stock,
+                    is_featured,
+                    collection_id,
+                    image_url,
+                    created_at,
+                    product_images(
+                        image_url,
+                        created_at
+                    )
                 `)
                 .eq('id', id)
                 .single()
@@ -66,7 +81,7 @@ export default function ProductDetailPage() {
 
             const productWithImages = {
                 ...data,
-                images: data.product_images?.map((img: any) => img.image_url) || []
+                images: data.product_images?.map((img: any) => img.image_url).slice(0, 6) || []
             }
             
             // Prefer the main image_url if it exists
@@ -79,7 +94,21 @@ export default function ProductDetailPage() {
             if (data) {
                 const { data: relatedData } = await supabase
                     .from('products')
-                    .select(`*, product_images(image_url)`)
+                    .select(`
+                        id,
+                        name,
+                        description,
+                        metal_type,
+                        purity,
+                        weight,
+                        making_charge_type,
+                        making_charge_value,
+                        stock,
+                        is_featured,
+                        image_url,
+                        created_at,
+                        product_images(image_url)
+                    `)
                     .eq('metal_type', data.metal_type)
                     .neq('id', id)
                     .limit(4)

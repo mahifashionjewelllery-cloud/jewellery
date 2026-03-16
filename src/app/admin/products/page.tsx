@@ -6,8 +6,6 @@ import Link from 'next/link'
 import { Plus, Edit, Trash2 } from 'lucide-react'
 import { Product } from '@/types'
 import { Button } from '@/components/ui/Button'
-import { formatCurrency } from '@/lib/utils'
-import { createClient } from '@/lib/supabase'
 import { useToast } from '@/context/ToastContext'
 
 export default function AdminProductsPage() {
@@ -22,16 +20,27 @@ export default function AdminProductsPage() {
 
     const fetchProducts = async () => {
         try {
-            const supabase = createClient()
-            const { data, error } = await supabase
-                .from('products')
-                .select('*')
-                .order('created_at', { ascending: false })
+            setLoading(true)
+            const response = await fetch('/api/admin/products', { cache: 'no-store' })
 
-            if (error) throw error
-            setProducts(data || [])
-        } catch (error) {
+            if (response.status === 401) {
+                router.push('/login')
+                return
+            }
+            if (response.status === 403) {
+                router.push('/')
+                return
+            }
+
+            if (!response.ok) {
+                throw new Error('Failed to load products')
+            }
+
+            const { items } = await response.json()
+            setProducts(items || [])
+        } catch (error: any) {
             console.error('Error fetching products:', error)
+            showToast('Failed to load products: ' + (error.message || 'Unknown error'), 'error')
         } finally {
             setLoading(false)
         }
@@ -40,21 +49,21 @@ export default function AdminProductsPage() {
     const handleDelete = async (id: string) => {
         if (confirm('Are you sure you want to delete this product?')) {
             try {
-                const supabase = createClient()
+                const response = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' })
 
-                // Delete product images first
-                await supabase
-                    .from('product_images')
-                    .delete()
-                    .eq('product_id', id)
+                if (response.status === 401) {
+                    router.push('/login')
+                    return
+                }
+                if (response.status === 403) {
+                    router.push('/')
+                    return
+                }
 
-                // Delete product
-                const { error } = await supabase
-                    .from('products')
-                    .delete()
-                    .eq('id', id)
-
-                if (error) throw error
+                if (!response.ok) {
+                    const body = await response.json().catch(() => ({}))
+                    throw new Error(body.error || 'Failed to delete product')
+                }
 
                 // Refresh list
                 setProducts(products.filter(p => p.id !== id))
