@@ -38,13 +38,11 @@ function ShopContent() {
     const [filter, setFilter] = useState(initialMetal)
     const [purityFilter, setPurityFilter] = useState<string[]>([])
     
-    const { products, loadingProducts, fetchProducts, subscribeToProducts } = useProductsStore()
+    const { products, loadingProducts, fetchProducts, subscribeToProducts, nextCursor, resetProducts } = useProductsStore()
     const [loadingMore, setLoadingMore] = useState(false)
-    const [page, setPage] = useState(0)
-    const [hasMore, setHasMore] = useState(true)
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     
-    const ITEMS_PER_PAGE = 8
+    const ITEMS_PER_PAGE = 24
 
     useEffect(() => {
         const unsubscribe = subscribeToProducts()
@@ -53,34 +51,29 @@ function ShopContent() {
 
     useEffect(() => {
         // Reset and fetch when filters change
-        setPage(0)
+        resetProducts()
         const loadInitial = async () => {
-            const more = await fetchProducts({
+            await fetchProducts({
                 filter,
                 searchQuery: searchQueryInput,
                 purityFilter,
-                pageIndex: 0,
-                itemsPerPage: ITEMS_PER_PAGE,
-                isInitial: true
+                limit: ITEMS_PER_PAGE,
+                cursor: null
             })
-            setHasMore(more)
         }
         loadInitial()
-    }, [filter, searchQueryInput, purityFilter, fetchProducts])
+    }, [filter, searchQueryInput, purityFilter, fetchProducts, resetProducts])
 
     const handleLoadMore = async () => {
+        if (!nextCursor) return
         setLoadingMore(true)
-        const nextPage = page + 1
-        setPage(nextPage)
-        const more = await fetchProducts({
+        await fetchProducts({
             filter,
             searchQuery: searchQueryInput,
             purityFilter,
-            pageIndex: nextPage,
-            itemsPerPage: ITEMS_PER_PAGE,
-            isInitial: false
+            limit: ITEMS_PER_PAGE,
+            cursor: nextCursor
         })
-        setHasMore(more)
         setLoadingMore(false)
     }
 
@@ -186,7 +179,7 @@ function ShopContent() {
                                     {loadingMore && [1, 2].map(i => <ProductSkeleton key={`more-${i}`} />)}
                                 </div>
 
-                                {hasMore && !loadingMore && (
+                                {nextCursor && !loadingMore && (
                                     <div className="mt-12 text-center">
                                         <Button 
                                             variant="outline" 

@@ -3,9 +3,10 @@
 import { useEffect } from 'react'
 import { TrendingUp } from 'lucide-react'
 import { useMetalRatesStore } from '@/store/metalRatesStore'
+import { formatCurrency } from '@/lib/utils'
 
 export function MetalRateTicker() {
-    const { rates, fetchRates, getRate, subscribeToRates } = useMetalRatesStore()
+    const { rates, fetchRates, subscribeToRates, isLoading } = useMetalRatesStore()
 
     useEffect(() => {
         fetchRates()
@@ -18,10 +19,10 @@ export function MetalRateTicker() {
         }
     }, [fetchRates, subscribeToRates])
 
-    // Get rates for display, defaulting to store logic (which handles fallbacks)
-    const gold24k = getRate('gold', '24K')
-    const gold22k = getRate('gold', '22K')
-    const silver = getRate('silver', '92.5') // Assuming 92.5 is the standard display rate for silver
+    const displayRates = rates.map((rate) => {
+        const label = `${rate.metal_type.charAt(0).toUpperCase()}${rate.metal_type.slice(1)} ${rate.purity}`
+        return `${label}: ${formatCurrency(rate.rate_per_gram)}/g`
+    })
 
     return (
         <div className="bg-emerald-950 text-emerald-100 text-xs py-2 overflow-hidden border-b border-emerald-900 relative z-50">
@@ -31,29 +32,27 @@ export function MetalRateTicker() {
                 </span>
 
                 <div className="flex-1 min-w-0 overflow-hidden relative">
-                    <div className="animate-marquee whitespace-nowrap flex space-x-8">
-                        <span>Gold 24K: <span className="text-white font-medium">₹{gold24k}/g</span></span>
-                        <span>Gold 22K: <span className="text-white font-medium">₹{gold22k}/g</span></span>
-                        <span>Silver (92.5): <span className="text-white font-medium">₹{silver}/g</span></span>
-
-                        <span className="text-emerald-800">|</span>
-
-                        <span>Gold 24K: <span className="text-white font-medium">₹{gold24k}/g</span></span>
-                        <span>Gold 22K: <span className="text-white font-medium">₹{gold22k}/g</span></span>
-                        <span>Silver (92.5): <span className="text-white font-medium">₹{silver}/g</span></span>
-
-                        <span className="text-emerald-800">|</span>
-
-                        <span>Gold 24K: <span className="text-white font-medium">₹{gold24k}/g</span></span>
-                        <span>Gold 22K: <span className="text-white font-medium">₹{gold22k}/g</span></span>
-                        <span>Silver (92.5): <span className="text-white font-medium">₹{silver}/g</span></span>
-
-                        <span className="text-emerald-800">|</span>
-
-                        <span>Gold 24K: <span className="text-white font-medium">₹{gold24k}/g</span></span>
-                        <span>Gold 22K: <span className="text-white font-medium">₹{gold22k}/g</span></span>
-                        <span>Silver (92.5): <span className="text-white font-medium">₹{silver}/g</span></span>
-                    </div>
+                    {isLoading && (
+                        <div className="text-emerald-200/70">Loading live rates…</div>
+                    )}
+                    {!isLoading && displayRates.length === 0 && (
+                        <div className="text-emerald-200/70">No live rates configured yet.</div>
+                    )}
+                    {!isLoading && displayRates.length > 0 && (
+                        <div className="animate-marquee whitespace-nowrap flex space-x-8">
+                            {displayRates.map((text, idx) => (
+                                <span key={`${text}-${idx}`} className="text-white font-medium">
+                                    {text}
+                                </span>
+                            ))}
+                            <span className="text-emerald-800">|</span>
+                            {displayRates.map((text, idx) => (
+                                <span key={`${text}-repeat-${idx}`} className="text-white font-medium">
+                                    {text}
+                                </span>
+                            ))}
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

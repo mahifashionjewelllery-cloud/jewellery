@@ -47,9 +47,31 @@ export const useCollectionsStore = create<CollectionsState>((set, get) => ({
                     schema: 'public',
                     table: 'collections'
                 },
-                () => {
-                    // Refresh data on any change
-                    get().fetchCollections()
+                (payload) => {
+                    const current = get().collections
+                    if (payload.eventType === 'DELETE') {
+                        const deletedId = (payload.old as any)?.id
+                        if (deletedId) {
+                            set({ collections: current.filter((c) => c.id !== deletedId) })
+                        }
+                        return
+                    }
+
+                    const updated = payload.new as Collection
+                    if (!updated) return
+                    if (!updated.is_active) {
+                        set({ collections: current.filter((c) => c.id !== updated.id) })
+                        return
+                    }
+
+                    const idx = current.findIndex((c) => c.id === updated.id)
+                    if (idx >= 0) {
+                        const next = [...current]
+                        next[idx] = updated
+                        set({ collections: next.sort((a, b) => a.display_order - b.display_order) })
+                    } else {
+                        set({ collections: [...current, updated].sort((a, b) => a.display_order - b.display_order) })
+                    }
                 }
             )
             .subscribe()

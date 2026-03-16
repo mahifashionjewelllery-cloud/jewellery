@@ -26,10 +26,15 @@ export const useMetalRatesStore = create<MetalRatesState>((set, get) => ({
     error: null,
 
     fetchRates: async () => {
+        if (get().isLoading) return
         set({ isLoading: true, error: null })
         try {
             const supabase = createClient()
-            const { data, error } = await supabase.from('metal_rates').select('*')
+            const { data, error } = await supabase
+                .from('metal_rates')
+                .select('id, metal_type, purity, rate_per_gram, updated_at')
+                .order('metal_type')
+                .order('purity')
 
             if (error) throw error
 
@@ -55,10 +60,29 @@ export const useMetalRatesStore = create<MetalRatesState>((set, get) => ({
                     table: 'metal_rates'
                 },
                 (payload) => {
-                    console.log('Metal rates change received:', payload)
-                    // Refresh all rates to ensure consistency
-                    const { fetchRates } = get()
-                    fetchRates()
+                    const { rates } = get()
+                    if (payload.eventType === 'DELETE') {
+                        const deletedId = (payload.old as any)?.id
+                        if (deletedId) {
+                            set({ rates: rates.filter(r => r.id !== deletedId) })
+                        }
+                        return
+                    }
+
+                    const updated = payload.new as any
+                    if (!updated) return
+
+                    const existingIndex = rates.findIndex(r => r.id === updated.id)
+                    if (existingIndex >= 0) {
+                        const next = [...rates]
+                        next[existingIndex] = {
+                            ...next[existingIndex],
+                            ...updated,
+                        }
+                        set({ rates: next })
+                    } else {
+                        set({ rates: [...rates, updated] })
+                    }
                 }
             )
             .subscribe()

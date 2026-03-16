@@ -60,8 +60,26 @@ export function Footer() {
                     schema: 'public',
                     table: 'social_links'
                 },
-                () => {
-                    fetchLinks()
+                (payload) => {
+                    if (payload.eventType === 'DELETE') {
+                        setSocialLinks((prev) => prev.filter((link) => link.id !== (payload.old as any)?.id))
+                        return
+                    }
+                    const updated = payload.new as any
+                    if (!updated) return
+                    if (!updated.is_active) {
+                        setSocialLinks((prev) => prev.filter((link) => link.id !== updated.id))
+                        return
+                    }
+                    setSocialLinks((prev) => {
+                        const idx = prev.findIndex((l) => l.id === updated.id)
+                        if (idx >= 0) {
+                            const next = [...prev]
+                            next[idx] = updated
+                            return next
+                        }
+                        return [...prev, updated]
+                    })
                 }
             )
             .subscribe()
