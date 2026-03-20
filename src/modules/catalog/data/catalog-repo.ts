@@ -48,6 +48,7 @@ export async function listProducts(params: ProductListParams): Promise<ProductLi
   let query = supabase
     .from('products')
     .select(columns)
+    .eq('is_deleted', false)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .order('created_at', { ascending: true, foreignTable: 'product_images' })

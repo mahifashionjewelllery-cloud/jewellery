@@ -39,6 +39,7 @@ export default function CollectionDetailPage() {
                 let query = supabase
                     .from('products')
                     .select('*, product_images(image_url)')
+                    .eq('is_deleted', false)
 
                 if (collectionData?.id) {
                     // Match by collection_id OR name matching as fallback

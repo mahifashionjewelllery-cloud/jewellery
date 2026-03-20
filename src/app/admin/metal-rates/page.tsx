@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@/lib/supabase'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input' // Keep import if needed, though we use native input below
-import { Loader2, TrendingUp, RefreshCw } from 'lucide-react'
+import { Loader2, TrendingUp, RefreshCw, Trash2 } from 'lucide-react'
 import { MetalRate } from '@/types'
 import { useToast } from '@/context/ToastContext'
 import { useMetalRatesStore } from '@/store/metalRatesStore'
@@ -66,6 +66,34 @@ export default function MetalRatesPage() {
             showToast(error.message, 'error')
         } finally {
             setUpdating(null)
+        }
+    }
+
+    const handleDelete = async (id: string) => {
+        if (!confirm('Are you sure you want to delete this metal rate?')) return
+
+        setLoading(true)
+        try {
+            const response = await fetch(`/api/metal-rates?id=${id}`, {
+                method: 'DELETE',
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to delete rate')
+            }
+
+            setRates(rates.filter(r => r.id !== id))
+            showToast('Rate deleted successfully!', 'success')
+            
+            // Refresh global store
+            syncStore()
+        } catch (error: any) {
+            console.error('Error deleting rate:', error)
+            showToast(error.message, 'error')
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -164,18 +192,29 @@ export default function MetalRatesPage() {
                                 </div>
                             </div>
 
-                            <Button
-                                size="sm"
-                                className="w-full"
-                                onClick={() => {
-                                    const input = document.getElementById(`mobile-rate-${rate.id}`) as HTMLInputElement
-                                    handleUpdate(rate.id, Number(input.value))
-                                }}
-                                disabled={updating === rate.id}
-                            >
-                                {updating === rate.id ? <Loader2 className="animate-spin h-3 w-3 mr-2" /> : null}
-                                {updating === rate.id ? 'Updating...' : 'Update Rate'}
-                            </Button>
+                            <div className="flex gap-2 pt-2">
+                                <Button
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={() => {
+                                        const input = document.getElementById(`mobile-rate-${rate.id}`) as HTMLInputElement
+                                        handleUpdate(rate.id, Number(input.value))
+                                    }}
+                                    disabled={updating === rate.id || loading}
+                                >
+                                    {updating === rate.id ? <Loader2 className="animate-spin h-3 w-3 mr-2" /> : null}
+                                    {updating === rate.id ? 'Updating...' : 'Update Rate'}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                                    onClick={() => handleDelete(rate.id)}
+                                    disabled={loading}
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </Button>
+                            </div>
                         </div>
                     ))}
                     {rates.length === 0 && (
@@ -230,17 +269,28 @@ export default function MetalRatesPage() {
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                                        <Button
-                                            size="sm"
-                                            onClick={() => {
-                                                const input = document.getElementById(`rate-${rate.id}`) as HTMLInputElement
-                                                handleUpdate(rate.id, Number(input.value))
-                                            }}
-                                            disabled={updating === rate.id}
-                                            className="min-w-[80px]"
-                                        >
-                                            {updating === rate.id ? <Loader2 className="animate-spin h-3 w-3" /> : 'Update'}
-                                        </Button>
+                                        <div className="flex justify-end gap-2">
+                                            <Button
+                                                size="sm"
+                                                onClick={() => {
+                                                    const input = document.getElementById(`rate-${rate.id}`) as HTMLInputElement
+                                                    handleUpdate(rate.id, Number(input.value))
+                                                }}
+                                                disabled={updating === rate.id || loading}
+                                                className="min-w-[80px]"
+                                            >
+                                                {updating === rate.id ? <Loader2 className="animate-spin h-3 w-3" /> : 'Update'}
+                                            </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                                                onClick={() => handleDelete(rate.id)}
+                                                disabled={loading}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}

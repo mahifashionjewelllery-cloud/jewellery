@@ -9,6 +9,7 @@ interface MetalRatesState {
     fetchRates: () => Promise<void>
     subscribeToRates: () => (() => void)
     getRate: (metalType: string, purity: string) => number
+    deleteRate: (id: string) => Promise<void>
 }
 
 // Global fallback rates if DB fetch fails or is empty initially
@@ -111,5 +112,9 @@ export const useMetalRatesStore = create<MetalRatesState>((set, get) => ({
         // Standardize keys for FALLBACK_RATES lookup
         const fallbackKey = `${targetMetal}-${purity.toUpperCase()}`
         return FALLBACK_RATES[fallbackKey] || 0
+    },
+
+    deleteRate: async (id: string) => {
+        set({ rates: get().rates.filter(r => r.id !== id) })
     }
 }))

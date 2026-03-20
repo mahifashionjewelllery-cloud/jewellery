@@ -75,6 +75,7 @@ export default function ProductDetailPage() {
                     )
                 `)
                 .eq('id', id)
+                .eq('is_deleted', false)
                 .single()
 
             if (error) throw error
@@ -110,6 +111,7 @@ export default function ProductDetailPage() {
                         product_images(image_url)
                     `)
                     .eq('metal_type', data.metal_type)
+                    .eq('is_deleted', false)
                     .neq('id', id)
                     .limit(4)
                     

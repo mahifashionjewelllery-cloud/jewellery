@@ -22,7 +22,7 @@ export async function GET() {
             supabaseAdmin.from('profiles').select('*', { count: 'exact', head: true }),
 
             // 4. Products Count
-            supabaseAdmin.from('products').select('*', { count: 'exact', head: true })
+            supabaseAdmin.from('products').select('*', { count: 'exact', head: true }).eq('is_deleted', false)
         ])
 
         if (ordersError) throw ordersError
@@ -62,7 +62,7 @@ export async function GET() {
         // Better: Initialize last 6 months with 0.
 
         // 6. Category Distribution (Products by metal_type)
-        const { data: products } = await supabaseAdmin.from('products').select('metal_type')
+        const { data: products } = await supabaseAdmin.from('products').select('metal_type').eq('is_deleted', false)
         const categoryMap: Record<string, number> = {}
 
         products?.forEach(p => {

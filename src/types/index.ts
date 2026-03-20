@@ -31,6 +31,7 @@ export interface Product {
     making_charge_value: number;
     stock: number;
     is_featured: boolean;
+    is_deleted?: boolean;
     collection_id?: string | null;
     image_url?: string | null;
     created_at: string;

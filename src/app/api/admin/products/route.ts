@@ -16,6 +16,7 @@ export async function GET(request: NextRequest) {
     const { data, error: dbError } = await supabaseAdmin
         .from('products')
         .select('id, name, description, metal_type, purity, weight, stock, making_charge_type, making_charge_value, is_featured, created_at')
+        .eq('is_deleted', false)
         .order('created_at', { ascending: false })
         .limit(limit)
 

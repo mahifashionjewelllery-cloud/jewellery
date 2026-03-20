@@ -11,19 +11,12 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
         return NextResponse.json({ error }, { status })
     }
 
-    // Remove images first to avoid orphaned rows
-    const { error: imagesError } = await supabaseAdmin
-        .from('product_images')
-        .delete()
-        .eq('product_id', id)
-
-    if (imagesError) {
-        return NextResponse.json({ error: imagesError.message }, { status: 500 })
-    }
-
     const { error: productError } = await supabaseAdmin
         .from('products')
-        .delete()
+        .update({ 
+            is_deleted: true,
+            created_at: new Date().toISOString() // Optional: update timestamp or leave it
+        })
         .eq('id', id)
 
     if (productError) {
