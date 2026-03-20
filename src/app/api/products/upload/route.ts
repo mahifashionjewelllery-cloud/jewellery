@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
         const buffer = Buffer.from(arrayBuffer)
 
         try {
-            const result: any = await uploadToCloudinary(buffer, 'anspares/products')
+            const result: any = await uploadToCloudinary(buffer, 'mahifashionjewellery/products')
             return NextResponse.json({ url: result.secure_url })
         } catch (uploadError: any) {
             console.error('Cloudinary upload error:', uploadError)

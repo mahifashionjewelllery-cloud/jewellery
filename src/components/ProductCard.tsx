@@ -14,10 +14,30 @@ import { createClient } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/context/ToastContext'
 import { getOptimizedImageUrl } from '@/lib/cloudinary-client'
+import { Skeleton } from './ui/Skeleton'
 
 interface ProductCardProps {
     product: Product
     showRemoveFromWishlist?: boolean
+}
+
+export function ProductCardSkeleton() {
+    return (
+        <div className="bg-[#001a14]/60 backdrop-blur-xl rounded-[20px] overflow-hidden border border-white/10 flex flex-col h-full shadow-2xl">
+            <div className="p-2">
+                <Skeleton className="aspect-[4/3] rounded-[16px]" />
+            </div>
+            <div className="px-4 pb-4 pt-2 flex flex-col flex-grow space-y-3">
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-5 w-full" />
+                <Skeleton className="h-6 w-32" />
+                <div className="flex gap-2 mt-auto">
+                    <Skeleton className="h-11 flex-grow rounded-xl" />
+                    <Skeleton className="h-11 w-16 rounded-xl" />
+                </div>
+            </div>
+        </div>
+    )
 }
 
 export function ProductCard({ product, showRemoveFromWishlist }: ProductCardProps) {

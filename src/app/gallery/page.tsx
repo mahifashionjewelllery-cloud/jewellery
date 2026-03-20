@@ -8,6 +8,7 @@ import { Lightbox } from '@/components/ui/Lightbox'
 import { Loader2, Camera, Instagram, Sparkles } from 'lucide-react'
 import { getOptimizedImageUrl } from '@/lib/cloudinary-client'
 import { useSiteSettingsStore } from '@/store/siteSettingsStore'
+import { Skeleton } from '@/components/ui/Skeleton'
 
 export default function GalleryPage() {
     const { settings, loading, fetchSettings, subscribeToSettings } = useSiteSettingsStore()
@@ -21,10 +22,23 @@ export default function GalleryPage() {
 
     const images = settings.gallery_images || []
 
-    if (loading) {
+    if (loading && images.length === 0) {
         return (
-            <div className="min-h-[70vh] flex items-center justify-center">
-                <Loader2 className="h-10 w-10 animate-spin text-emerald-900" />
+            <div className="bg-emerald-950 min-h-screen pb-20 overflow-hidden">
+                <section className="relative bg-black/20 border-b border-white/5 py-16 overflow-hidden">
+                    <div className="max-w-7xl mx-auto px-4 text-center">
+                        <Skeleton className="h-12 w-12 rounded-full mx-auto mb-6" />
+                        <Skeleton className="h-12 w-64 mx-auto mb-4" />
+                        <Skeleton className="h-6 w-full max-w-2xl mx-auto" />
+                    </div>
+                </section>
+                <div className="max-w-7xl mx-auto px-4 mt-16">
+                    <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+                        {[1, 2, 3, 4, 5, 6].map((i) => (
+                            <Skeleton key={i} className="w-full h-80 rounded-lg" />
+                        ))}
+                    </div>
+                </div>
             </div>
         )
     }

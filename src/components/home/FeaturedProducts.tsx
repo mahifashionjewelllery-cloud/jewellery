@@ -5,6 +5,8 @@ import { ProductCard } from '@/components/ProductCard'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Button } from '@/components/ui/Button'
+import { Skeleton } from '@/components/ui/Skeleton'
+import { ProductCardSkeleton } from '@/components/ProductCard'
 
 import { useProductsStore } from '@/store/productsStore'
 
@@ -32,12 +34,21 @@ export function FeaturedProducts() {
         show: { opacity: 1, y: 0, transition: { duration: 0.5 } }
     }
 
-    if (loadingFeatured) {
+    // Skeleton loading state
+    if (loadingFeatured && featuredProducts.length === 0) {
         return (
             <section className="py-20 bg-emerald-50/5">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex justify-center items-center h-64">
-                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
+                    <div className="flex flex-col md:flex-row justify-between items-end mb-12">
+                        <div>
+                            <Skeleton className="h-10 w-64 mb-4" />
+                            <Skeleton className="h-1 w-24" />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {[1, 2, 3, 4].map((i) => (
+                            <ProductCardSkeleton key={i} />
+                        ))}
                     </div>
                 </div>
             </section>

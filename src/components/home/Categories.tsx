@@ -5,6 +5,9 @@ import { ArrowRight } from 'lucide-react'
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useCollectionsStore } from '@/store/collectionsStore'
+import { Skeleton } from '@/components/ui/Skeleton'
+import Image from 'next/image'
+import { getOptimizedImageUrl } from '@/lib/cloudinary-client'
 
 const defaultCategories = [
     {
@@ -52,11 +55,22 @@ export function Categories() {
         }))
         : (loading ? [] : defaultCategories)
 
+    // Skeleton loading state
     if (loading && collections.length === 0) {
         return (
-            <div className="py-20 bg-background flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-accent"></div>
-            </div>
+            <section className="py-20 bg-background">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="text-center mb-16">
+                        <Skeleton className="h-10 w-64 mx-auto mb-4" />
+                        <Skeleton className="h-1 w-24 mx-auto" />
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                        {[1, 2, 3, 4].map((i) => (
+                            <Skeleton key={i} className="h-[450px] w-full rounded-sm" />
+                        ))}
+                    </div>
+                </div>
+            </section>
         )
     }
 
@@ -103,13 +117,16 @@ export function Categories() {
                                 href={category.link}
                                 className="group relative h-[450px] overflow-hidden rounded-sm block shadow-lg hover:shadow-2xl transition-all duration-500"
                             >
-                                <div
-                                    className="absolute inset-0 bg-cover bg-center transition-all duration-1000 ease-out group-hover:scale-110"
-                                    style={{ backgroundImage: `url('${category.image}')` }}
+                                <Image
+                                    src={getOptimizedImageUrl(category.image, 800)}
+                                    alt={category.name}
+                                    fill
+                                    className="object-cover transition-all duration-1000 ease-out group-hover:scale-110"
+                                    sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-[#001a14]/90 via-[#001a14]/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-[#001a14]/90 via-[#001a14]/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-700 z-10" />
 
-                                <div className="absolute bottom-6 left-6 right-6 p-6 glass-dark rounded-xl transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500 shadow-2xl">
+                                <div className="absolute bottom-6 left-6 right-6 p-6 glass-dark rounded-xl transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500 shadow-2xl z-20">
                                     <h3 className="font-serif text-2xl text-white mb-2 tracking-wide text-glow">{category.name}</h3>
                                     <span className="inline-flex items-center text-accent text-sm font-medium tracking-widest uppercase group-hover:text-white transition-colors">
                                         Explore Collection <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-2" />
